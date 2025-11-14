@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-5">
+  <div class="text-center mb-4 welcome-text">
+    <h2 class="fw-bold">📚Kitabı Âlem’e adım atın, her kitapta bir âlem keşfedin.</h2>
+    <p class="text-muted">Kütüphanemizdeki kitapları aşağıda liste halinde görebilirsiniz.</p>
+  </div>
+
+  {% for kitap in kitaplar %}
+  <div class="card mb-4 shadow-sm border-0 kitap-card hidden" style="animation-delay: {{ loop.index0 * 0.15 }}s;">
+    <div class="row g-0 align-items-center toggle-card" onclick="toggleSummary({{ kitap.id }})">
+      <div class="col-md-2 text-center p-2">
+        <img src="{{ url_for('static', filename='resimler/' ~ (kitap.resim if kitap.resim else 'default.jpeg')) }}"
+             class="img-fluid rounded"
+             style="max-height: 150px; object-fit: cover;"
+             alt="Kitap Resmi">
+      </div>
+      <div class="col-md-7">
+        <div class="card-body">
+          <h5 class="card-title mb-1">{{ kitap.ad }}</h5>
+          <p class="card-text mb-0"><strong>Yazar:</strong> {{ kitap.yazar }}</p>
+          <p class="card-text"><strong>Baskı Yılı:</strong> {{ kitap.baski_yili }}</p>
+        </div>
+      </div>
+      <div class="col-md-3 text-md-end text-center pe-4">
+        {% if kitap.mevcut %}
+           <a href="{{ url_for('odunc', kitap_id=kitap.id) }}" 
+            class="badge bg-success px-3 py-2 mt-3 text-decoration-none">
+           Mevcut / AL</a>
+        {% else %}
+          <span class="badge bg-danger px-3 py-2 mt-3">Ödünçte</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Kitap Özeti (Açılır Alan) -->
+    <div id="summary-{{ kitap.id }}" class="summary-panel">
+      <div class="p-3">
+        <p class="mt-3"><strong>Kitap Özeti:</strong></p>
+        <p>{{ kitap.kitap_ozet if kitap.kitap_ozet else "Kitap özeti bulunmamakta." }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+
+<style>
+  /* Hoş geldiniz yazısı animasyonu */
+  .welcome-text {
+    animation: fadeSlideDown 1s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeSlideDown {
+    0% {
+      transform: translateY(-40px) scale(0.95);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Kart animasyonu */
+  .kitap-card {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+    transition: all 0.6s ease-out;
+    cursor: pointer;
+  }
+
+  .kitap-card.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .hidden {
+    opacity: 0;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .card-text {
+    font-size: 0.95rem;
+    color: #555;
+  }
+
+  .badge {
+    font-size: 0.9rem;
+    border-radius: 1rem;
+  }
+
+  /* Açılır kitap özeti paneli */
+  .summary-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s ease;
+    border-top: 1px solid #eee;
+  }
+
+  .summary-panel.active {
+    max-height: 500px; /* içerik kadar açılacak */
+  }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const cards = document.querySelectorAll(".kitap-card");
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  cards.forEach(card => {
+    observer.observe(card);
+  });
+});
+
+function toggleSummary(id) {
+  const panel = document.getElementById("summary-" + id);
+  if (panel.classList.contains("active")) {
+    panel.classList.remove("active");
+    panel.style.maxHeight = null;
+  } else {
+    panel.classList.add("active");
+    panel.style.maxHeight = panel.scrollHeight + "px";
+  }
+}
+</script>
+
+{% endblock %}
