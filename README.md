@@ -2,13 +2,13 @@
 
 Bu proje, Flask ve MySQL kullanılarak geliştirilmiş web tabanlı bir Kütüphane Takip Sistemidir.
 
-🚀 Özellikler                             🛠️ Kullanılan Teknolojiler 
+🚀 Özellikler                              
 
-Kullanıcı kayıt & giriş sistemi           Python(Flask)
+Kullanıcı kayıt & giriş sistemi          
 
-Kitap ekleme, silme, güncelleme           MySQL
+Kitap ekleme, silme, güncelleme          
 
-Kitap kapak resmi yükleme                 HTML / CSS / BOOSTRAP
+Kitap kapak resmi yükleme                 
 
 Ödünç alma / geri verme takibi
 
